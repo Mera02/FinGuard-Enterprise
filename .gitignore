@@ -1,0 +1,42 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Sensitive certificates and keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Node.js / React
+node_modules/
+dist/
+coverage/
+
+# Java / Spring Boot
+target/
+build/
+.gradle/
+*.class
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# Local database backups
+*.dump
+*.backup
+
+# Operating system
+.DS_Store
+Thumbs.db

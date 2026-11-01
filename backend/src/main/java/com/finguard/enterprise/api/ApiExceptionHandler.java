@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
+import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
+import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
+
 
 
 @RestControllerAdvice
@@ -123,6 +126,21 @@ public class ApiExceptionHandler {
             Map.of()
         );
     }
+
+    
+    @ExceptionHandler(TransactionValidationException.class)
+    public ResponseEntity<ApiError> transactionValidation(
+            TransactionValidationException ex) {
+
+        return respond(
+            HttpStatus.BAD_REQUEST,
+            "VALIDATION_ERROR",
+            "Invalid transaction input",
+            ex.getFieldErrors()
+        );
+    }
+
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpected(Exception ex) {

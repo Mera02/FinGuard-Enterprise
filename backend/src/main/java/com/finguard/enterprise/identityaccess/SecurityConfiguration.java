@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,11 +21,11 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfiguration {
 
     @Bean
@@ -44,60 +45,147 @@ public class SecurityConfiguration {
             CsrfTokenRepository csrfRepository) throws Exception {
 
         http
-            // Store authenticated security context in HTTP sessions
             .securityContext(context ->
                 context.securityContextRepository(contextRepository)
             )
 
-            // Endpoint authorization rules
             .authorizeHttpRequests(auth -> auth
 
-                // Allow error dispatches
+                // Error dispatch
                 .dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
 
-                // Public health endpoint
+                // Public endpoints
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/v1/health"
-                ).permitAll()
-
-                // Public CSRF token endpoint
-                .requestMatchers(
-                    HttpMethod.GET,
+                    "/api/v1/health",
                     "/api/v1/auth/csrf"
                 ).permitAll()
 
-                // Login is public, but still requires CSRF protection
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/v1/auth/login"
                 ).permitAll()
 
-                // All other endpoints require authentication
-                .anyRequest().authenticated()
+                // Authenticated session operations
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/auth/me"
+                ).authenticated()
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/auth/logout"
+                ).authenticated()
+
+                // Transaction creation
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/transactions"
+                ).hasAnyRole(
+                    "ADMINISTRATOR",
+                    "FRAUD_ANALYST"
+                )
+
+                // Transaction reading and evaluation
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/transactions",
+                    "/api/v1/transactions/{id}",
+                    "/api/v1/transactions/{id}/evaluation"
+                ).hasRole("FRAUD_ANALYST")
+
+                // Fraud alert reading
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/alerts",
+                    "/api/v1/alerts/{id}"
+                ).hasAnyRole(
+                    "FRAUD_ANALYST",
+                    "SUPERVISOR"
+                )
+
+                // Alert status changes
+                // Exact transition permissions are checked
+                // again in the business service.
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/api/v1/alerts/{id}/status"
+                ).hasAnyRole(
+                    "FRAUD_ANALYST",
+                    "SUPERVISOR"
+                )
+
+                // Investigation creation
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/alerts/{id}/investigations"
+                ).hasRole("FRAUD_ANALYST")
+
+                // Supervisor-only decision history
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/investigations/{id}/history"
+                ).hasRole("SUPERVISOR")
+
+                // Investigation reading
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/investigations",
+                    "/api/v1/investigations/{id}"
+                ).hasAnyRole(
+                    "FRAUD_ANALYST",
+                    "SUPERVISOR"
+                )
+
+                // Investigation notes
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/investigations/{id}/notes"
+                ).hasRole("FRAUD_ANALYST")
+
+                // Investigation status changes
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/api/v1/investigations/{id}/status"
+                ).hasAnyRole(
+                    "FRAUD_ANALYST",
+                    "SUPERVISOR"
+                )
+
+                // Monitoring
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/monitoring/dashboard"
+                ).hasAnyRole(
+                    "FRAUD_ANALYST",
+                    "SUPERVISOR"
+                )
+
+                // Audit history
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/audit/history"
+                ).hasRole("ADMINISTRATOR")
+
+                // Default-deny security policy
+                .anyRequest().denyAll()
             )
 
-            // CSRF protection remains enabled
             .csrf(csrf ->
                 csrf.csrfTokenRepository(csrfRepository)
             )
 
-            // Disable default HTML login and HTTP Basic auth
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
-
-            // Custom logout is handled by AuthController
             .logout(AbstractHttpConfigurer::disable)
 
-            // Server-managed HTTP sessions
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.IF_REQUIRED
                 )
             )
 
-            // JSON authentication and authorization errors
             .exceptionHandling(errors -> errors
 
                 .authenticationEntryPoint(

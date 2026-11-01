@@ -33,32 +33,39 @@ public class DevAccountSeeder implements ApplicationRunner {
             return;
         }
 
-        int inserted = jdbcClient.sql("""
-            INSERT INTO finguard.user_account (
-                login_identifier,
-                password_verifier,
-                role_code,
-                eligibility_code
-            )
-            VALUES (
-                :loginIdentifier,
-                :passwordVerifier,
-                :roleCode,
-                :eligibilityCode
-            )
-            ON CONFLICT (login_identifier) DO NOTHING
-            """)
-            .param("loginIdentifier", "dev.analyst")
-            .param("passwordVerifier",
-                passwordEncoder.encode(password))
-            .param("roleCode", "FRAUD_ANALYST")
-            .param("eligibilityCode", "ACTIVE")
-            .update();
+        String[][] accounts = {
+            {"dev.admin", "ADMINISTRATOR"},
+            {"dev.analyst", "FRAUD_ANALYST"},
+            {"dev.supervisor", "SUPERVISOR"}
+        };
 
-        System.out.println(
-            inserted == 1
-                ? "DEV SEED: Test account created"
-                : "DEV SEED: Test account already exists"
-        );
+        for (String[] account : accounts) {
+
+            int inserted = jdbcClient.sql("""
+                INSERT INTO finguard.user_account (
+                    login_identifier,
+                    password_verifier,
+                    role_code,
+                    eligibility_code
+                )
+                VALUES (
+                    :loginIdentifier,
+                    :passwordVerifier,
+                    :roleCode,
+                    'ACTIVE'
+                )
+                ON CONFLICT (login_identifier) DO NOTHING
+                """)
+                .param("loginIdentifier", account[0])
+                .param("passwordVerifier",
+                    passwordEncoder.encode(password))
+                .param("roleCode", account[1])
+                .update();
+
+            System.out.println(
+                "DEV SEED: " + account[0] +
+                (inserted == 1 ? " created" : " already exists")
+            );
+        }
     }
 }

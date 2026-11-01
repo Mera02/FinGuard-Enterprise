@@ -8,7 +8,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Service;
 
+
+@Service
 public class TransactionManagementService {
 
     private static final BigDecimal MAX_ABSOLUTE_AMOUNT =

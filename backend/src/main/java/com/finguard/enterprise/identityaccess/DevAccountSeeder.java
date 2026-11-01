@@ -1,0 +1,64 @@
+
+package com.finguard.enterprise.identityaccess;
+
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("dev")
+public class DevAccountSeeder implements ApplicationRunner {
+
+    private final JdbcClient jdbcClient;
+    private final PasswordEncoder passwordEncoder;
+
+    public DevAccountSeeder(
+            JdbcClient jdbcClient,
+            PasswordEncoder passwordEncoder) {
+
+        this.jdbcClient = jdbcClient;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+
+        String password =
+            System.getenv("FINGUARD_DEV_SEED_PASSWORD");
+
+        if (password == null || password.isBlank()) {
+            return;
+        }
+
+        int inserted = jdbcClient.sql("""
+            INSERT INTO finguard.user_account (
+                login_identifier,
+                password_verifier,
+                role_code,
+                eligibility_code
+            )
+            VALUES (
+                :loginIdentifier,
+                :passwordVerifier,
+                :roleCode,
+                :eligibilityCode
+            )
+            ON CONFLICT (login_identifier) DO NOTHING
+            """)
+            .param("loginIdentifier", "dev.analyst")
+            .param("passwordVerifier",
+                passwordEncoder.encode(password))
+            .param("roleCode", "FRAUD_ANALYST")
+            .param("eligibilityCode", "ACTIVE")
+            .update();
+
+        System.out.println(
+            inserted == 1
+                ? "DEV SEED: Test account created"
+                : "DEV SEED: Test account already exists"
+        );
+    }
+}

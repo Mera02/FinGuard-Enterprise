@@ -1,6 +1,9 @@
 
 package com.finguard.enterprise.identityaccess;
 
+import java.util.Optional;
+import java.util.UUID;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +21,7 @@ public class IdentityAccessService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Password verification only.
-    // Does not authenticate a user or create a session.
-    public boolean verifyStoredPassword(
+    public Optional<VerifiedAccount> verifyCredentials(
             String loginIdentifier,
             String rawPassword) {
 
@@ -28,16 +29,13 @@ public class IdentityAccessService {
                 || loginIdentifier.isBlank()
                 || rawPassword == null
                 || rawPassword.isBlank()) {
-            return false;
+            return Optional.empty();
         }
 
         return repository.findByLoginIdentifier(loginIdentifier)
-            .map(account -> {
-                
-            if (!"ACTIVE".equals(account.eligibilityCode())) {
-                return false;
-            }
-
+            .filter(account ->
+                "ACTIVE".equals(account.eligibilityCode()))
+            .filter(account -> {
                 try {
                     return passwordEncoder.matches(
                         rawPassword,
@@ -47,6 +45,23 @@ public class IdentityAccessService {
                     return false;
                 }
             })
-            .orElse(false);
+            .map(account -> new VerifiedAccount(
+                account.id(),
+                account.roleCode()
+            ));
     }
+
+    public boolean verifyStoredPassword(
+            String loginIdentifier,
+            String rawPassword) {
+
+        return verifyCredentials(
+            loginIdentifier, rawPassword
+        ).isPresent();
+    }
+
+    public record VerifiedAccount(
+        UUID id,
+        String roleCode
+    ) {}
 }

@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import AdminDatasetWorkspace from "./features/datasets/AdminDatasetWorkspace";
+import FraudEvaluationReview from "./features/evaluations/FraudEvaluationReview";
+
 
 import {
   getCurrentUser,
@@ -316,6 +318,11 @@ function App() {
         {(user.role === "ADMINISTRATOR" ||
           user.role === "FRAUD_ANALYST") && (
           <TransactionFeature role={user.role} />
+        )}
+
+        {/* Fraud Evaluation Review — Fraud Analyst only */}
+        {user.role === "FRAUD_ANALYST" && (
+          <FraudEvaluationReview />
         )}
 
         {user.role === "ADMINISTRATOR" && (

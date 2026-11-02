@@ -23,6 +23,15 @@ $checks = @(
         Allow = @("FRAUD_ANALYST")
     },
 
+    
+    @{
+        Name = "Dataset population"
+        Method = "POST"
+        Path = "/datasets/populate"
+        Allow = @("ADMINISTRATOR")
+    },
+
+
     @{
         Name = "Transaction creation"
         Method = "POST"
@@ -167,6 +176,14 @@ foreach ($account in $accounts) {
         ) {
             400
         }
+        
+        elseif (
+            $check.Path -eq "/datasets/populate" -and
+            $check.Method -eq "POST"
+        ) {
+            400
+        }
+
         else {
             404
         }

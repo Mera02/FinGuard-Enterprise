@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import AdminDatasetWorkspace from "./features/datasets/AdminDatasetWorkspace";
 
 import {
   getCurrentUser,
@@ -24,7 +25,6 @@ const roleNames: Record<Role, string> = {
 const plannedSections: Record<Role, string[]> = {
   ADMINISTRATOR: [
     "User Administration",
-    "Synthetic Dataset",
     "Audit History",
   ],
   FRAUD_ANALYST: [
@@ -316,6 +316,10 @@ function App() {
         {(user.role === "ADMINISTRATOR" ||
           user.role === "FRAUD_ANALYST") && (
           <TransactionFeature role={user.role} />
+        )}
+
+        {user.role === "ADMINISTRATOR" && (
+          <AdminDatasetWorkspace />
         )}
 
         {/* Upcoming Role-Based Modules */}

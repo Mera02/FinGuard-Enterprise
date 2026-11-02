@@ -19,7 +19,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
 import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
-import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
+import com.finguard.enterprise.syntheticdataset.SyntheticDatasetPopulationService.DatasetAlreadyExistsException;
 
 
 
@@ -51,6 +51,22 @@ public class ApiExceptionHandler {
                 code, message, fields, requestId, Instant.now()
             ));
     }
+
+    
+    @ExceptionHandler(DatasetAlreadyExistsException.class)
+    public ResponseEntity<ApiError> datasetConflict(
+            DatasetAlreadyExistsException ex) {
+
+        return respond(
+            HttpStatus.CONFLICT,
+            "DATASET_ALREADY_EXISTS",
+            "Dataset overlaps existing synthetic transactions",
+            Map.of()
+        );
+    }
+
+
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validation(

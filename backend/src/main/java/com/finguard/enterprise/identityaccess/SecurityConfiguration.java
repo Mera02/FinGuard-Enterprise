@@ -49,6 +49,7 @@ public class SecurityConfiguration {
                 context.securityContextRepository(contextRepository)
             )
 
+
             .authorizeHttpRequests(auth -> auth
 
                 // Error dispatch
@@ -166,6 +167,13 @@ public class SecurityConfiguration {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/audit/history"
+                ).hasRole("ADMINISTRATOR")
+
+
+                // Administrator-only dataset population
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/datasets/populate"
                 ).hasRole("ADMINISTRATOR")
 
                 // Default-deny security policy

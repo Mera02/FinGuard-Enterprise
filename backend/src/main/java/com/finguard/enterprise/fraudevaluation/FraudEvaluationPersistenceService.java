@@ -16,7 +16,10 @@ import com.finguard.enterprise.riskscoring
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -24,16 +27,30 @@ public class FraudEvaluationPersistenceService {
 
     private final JdbcFraudEvaluationRepository repository;
     private final RiskScoringService riskScoringService;
+    private final JdbcClient jdbcClient;
 
     public FraudEvaluationPersistenceService(
             JdbcFraudEvaluationRepository repository,
-            RiskScoringService riskScoringService) {
+            RiskScoringService riskScoringService,
+            JdbcClient jdbcClient) {
 
         this.repository = repository;
         this.riskScoringService = riskScoringService;
+        this.jdbcClient = jdbcClient;
     }
 
-    @Transactional
+    public static class AlreadyEvaluatedException
+            extends IllegalStateException {
+
+        public AlreadyEvaluatedException(UUID transactionId) {
+            super(
+                "Transaction already has a completed evaluation: "
+                + transactionId
+            );
+        }
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public UUID saveCompleted(RiskAssessment assessment) {
 
         if (assessment == null) {
@@ -42,7 +59,7 @@ public class FraudEvaluationPersistenceService {
             );
         }
 
-        // Independently verify all inputs before persistence.
+        // Validate the complete scoring result before writing.
         RiskAssessment canonical =
             riskScoringService.assess(
                 new RuleSetResult(
@@ -57,8 +74,50 @@ public class FraudEvaluationPersistenceService {
             );
         }
 
-        // Both the evaluation and its three rule results
-        // participate in the same database transaction.
+        UUID transactionId = canonical.transactionId();
+
+        // Lock the parent transaction row.
+        // Concurrent evaluations for this transaction
+        // must wait until the current transaction finishes.
+        UUID lockedTransaction = jdbcClient.sql("""
+            SELECT id
+            FROM finguard.synthetic_transaction
+            WHERE id = :transactionId
+            FOR UPDATE
+            """)
+            .param("transactionId", transactionId)
+            .query(UUID.class)
+            .optional()
+            .orElseThrow(() ->
+                new DataIntegrityViolationException(
+                    "Transaction does not exist"
+                )
+            );
+
+        // Query AFTER obtaining the lock:
+        // under READ COMMITTED, this sees the result
+        // of a previously committed competing attempt.
+        boolean alreadyCompleted = jdbcClient.sql("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM finguard.fraud_evaluation
+                WHERE transaction_id = :transactionId
+            )
+            """)
+            .param("transactionId", lockedTransaction)
+            .query(Boolean.class)
+            .single();
+
+        if (alreadyCompleted) {
+            throw new AlreadyEvaluatedException(
+                transactionId
+            );
+        }
+
+        // All four rows are persisted atomically:
+        // one evaluation and three rule outcomes.
+        // The database UNIQUE constraint provides
+        // the final protection against duplicate writes.
         return repository.insert(canonical);
     }
 

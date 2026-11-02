@@ -13,6 +13,8 @@ import type {
   Role,
 } from "./features/auth/authApi";
 
+import TransactionWorkspace from "./features/transactions/TransactionWorkspace";
+
 const roleNames: Record<Role, string> = {
   ADMINISTRATOR: "Administrator",
   FRAUD_ANALYST: "Fraud Analyst",
@@ -27,7 +29,6 @@ const plannedSections: Record<Role, string[]> = {
     "Audit History",
   ],
   FRAUD_ANALYST: [
-    "Transactions",
     "Fraud Alerts",
     "Investigations",
     "Monitoring Dashboard",
@@ -41,9 +42,7 @@ const plannedSections: Record<Role, string[]> = {
 };
 
 function App() {
-  const [user, setUser] = useState<AuthUser | null>(
-    null
-  );
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -146,6 +145,7 @@ function App() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
         <div className="w-full max-w-md">
+
           <div className="mb-10 text-center">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-500/30 bg-cyan-500/10 text-2xl font-bold text-cyan-400">
               FG
@@ -247,12 +247,16 @@ function App() {
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
+
+      {/* Application Header */}
       <header className="border-b border-slate-800 bg-slate-900">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+
           <div>
             <h1 className="text-xl font-bold text-cyan-400">
               FinGuard Enterprise
             </h1>
+
             <p className="mt-1 text-xs text-slate-400">
               Financial Monitoring Platform
             </p>
@@ -265,11 +269,15 @@ function App() {
           >
             {busy ? "Signing out..." : "Sign Out"}
           </button>
+
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-6 py-12">
+
+        {/* Authenticated User Information */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-cyan-400">
             Secure Workspace
           </p>
@@ -304,7 +312,15 @@ function App() {
           )}
         </div>
 
+        {/* Real Transaction List and Details */}
+        {/* Available only to Fraud Analyst */}
+        {user.role === "FRAUD_ANALYST" && (
+          <TransactionWorkspace />
+        )}
+
+        {/* Upcoming Role-Based Modules */}
         <div className="mt-10">
+
           <h3 className="text-xl font-semibold">
             Your Workspace
           </h3>
@@ -336,6 +352,7 @@ function App() {
             )}
           </div>
         </div>
+
       </div>
     </main>
   );

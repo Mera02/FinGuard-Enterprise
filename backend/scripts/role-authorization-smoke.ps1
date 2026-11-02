@@ -15,6 +15,14 @@ $checks = @(
         Path = "/transactions"
         Allow = @("FRAUD_ANALYST")
     },
+    
+    @{
+        Name = "Missing transaction details"
+        Method = "GET"
+        Path = "/transactions/00000000-0000-4000-8000-000000000001"
+        Allow = @("FRAUD_ANALYST")
+    },
+
     @{
         Name = "Transaction creation"
         Method = "POST"
@@ -143,7 +151,26 @@ foreach ($account in $accounts) {
 
         # Allowed route: 404 because controller not built yet.
         # Denied route: 403 from Spring Security.
-        $expected = if ($allowed) { 404 } else { 403 }
+        
+        $expected = if (-not $allowed) {
+            403
+        }
+        elseif (
+            $check.Path -eq "/transactions" -and
+            $check.Method -eq "GET"
+        ) {
+            200
+        }
+        elseif (
+            $check.Path -eq "/transactions" -and
+            $check.Method -eq "POST"
+        ) {
+            400
+        }
+        else {
+            404
+        }
+
 
         Assert-Status `
             -Name $check.Name `

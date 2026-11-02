@@ -13,7 +13,7 @@ import type {
   Role,
 } from "./features/auth/authApi";
 
-import TransactionWorkspace from "./features/transactions/TransactionWorkspace";
+import TransactionFeature from "./features/transactions/TransactionFeature";
 
 const roleNames: Record<Role, string> = {
   ADMINISTRATOR: "Administrator",
@@ -25,7 +25,6 @@ const plannedSections: Record<Role, string[]> = {
   ADMINISTRATOR: [
     "User Administration",
     "Synthetic Dataset",
-    "Create Transaction",
     "Audit History",
   ],
   FRAUD_ANALYST: [
@@ -314,8 +313,9 @@ function App() {
 
         {/* Real Transaction List and Details */}
         {/* Available only to Fraud Analyst */}
-        {user.role === "FRAUD_ANALYST" && (
-          <TransactionWorkspace />
+        {(user.role === "ADMINISTRATOR" ||
+          user.role === "FRAUD_ANALYST") && (
+          <TransactionFeature role={user.role} />
         )}
 
         {/* Upcoming Role-Based Modules */}

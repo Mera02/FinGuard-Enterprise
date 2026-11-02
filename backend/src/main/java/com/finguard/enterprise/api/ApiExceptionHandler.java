@@ -20,7 +20,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
 import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
 import com.finguard.enterprise.syntheticdataset.SyntheticDatasetPopulationService.DatasetAlreadyExistsException;
-
+import com.finguard.enterprise.transactionmanagement.TransactionSearchService.InvalidSearchException;
 
 
 @RestControllerAdvice
@@ -152,6 +152,20 @@ public class ApiExceptionHandler {
             HttpStatus.BAD_REQUEST,
             "VALIDATION_ERROR",
             "Invalid transaction input",
+            ex.getFieldErrors()
+        );
+    }
+
+
+    
+    @ExceptionHandler(InvalidSearchException.class)
+    public ResponseEntity<ApiError> invalidTransactionSearch(
+            InvalidSearchException ex) {
+
+        return respond(
+            HttpStatus.BAD_REQUEST,
+            "VALIDATION_ERROR",
+            "Invalid transaction search criteria",
             ex.getFieldErrors()
         );
     }

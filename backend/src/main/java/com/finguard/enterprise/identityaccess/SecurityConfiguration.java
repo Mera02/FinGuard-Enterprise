@@ -163,6 +163,13 @@ public class SecurityConfiguration {
                     "SUPERVISOR"
                 )
 
+                
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/transactions/search"
+                ).hasRole("FRAUD_ANALYST")
+
+
                 // Audit history
                 .requestMatchers(
                     HttpMethod.GET,

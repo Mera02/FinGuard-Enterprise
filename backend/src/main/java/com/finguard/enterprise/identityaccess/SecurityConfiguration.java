@@ -217,6 +217,22 @@ public class SecurityConfiguration {
                     "/api/v1/investigations/*/decision-history"
                 ).hasRole("SUPERVISOR")
 
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/monitoring/recent-suspicious"
+                ).hasRole("FRAUD_ANALYST")
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/monitoring/summary",
+                    "/api/v1/monitoring/risk-distribution",
+                    "/api/v1/monitoring/severity-distribution",
+                    "/api/v1/monitoring/trends"
+                ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
+
+
+
             
                 .requestMatchers(
                     HttpMethod.PATCH,

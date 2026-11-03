@@ -5,6 +5,7 @@ import AdminDatasetWorkspace from "./features/datasets/AdminDatasetWorkspace";
 import FraudEvaluationReview from "./features/evaluations/FraudEvaluationReview";
 import FraudAlertWorkspace from "./features/alerts/FraudAlertWorkspace";
 import InvestigationWorkspace from "./features/investigations/InvestigationWorkspace";
+import MonitoringDashboard from "./features/monitoring/MonitoringDashboard";
 
 
 import {
@@ -31,12 +32,8 @@ const plannedSections: Record<Role, string[]> = {
     "User Administration",
     "Audit History",
   ],
-  FRAUD_ANALYST: [
-    "Monitoring Dashboard",
-  ],
-  SUPERVISOR: [
-    "Monitoring Dashboard",
-  ],
+  FRAUD_ANALYST: [],
+  SUPERVISOR: [],
 };
 
 function App() {
@@ -331,6 +328,12 @@ function App() {
         {(user.role === "FRAUD_ANALYST" ||
           user.role === "SUPERVISOR") && (
           <InvestigationWorkspace role={user.role} />
+        )}
+
+        {/* TASK-049 — Monitoring Dashboard */}
+        {(user.role === "FRAUD_ANALYST" ||
+          user.role === "SUPERVISOR") && (
+          <MonitoringDashboard role={user.role} />
         )}
 
         {/* TASK-040 — Fraud Alert Management */}

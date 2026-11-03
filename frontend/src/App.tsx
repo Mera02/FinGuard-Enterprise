@@ -6,7 +6,7 @@ import FraudEvaluationReview from "./features/evaluations/FraudEvaluationReview"
 import FraudAlertWorkspace from "./features/alerts/FraudAlertWorkspace";
 import InvestigationWorkspace from "./features/investigations/InvestigationWorkspace";
 import MonitoringDashboard from "./features/monitoring/MonitoringDashboard";
-
+import UserAdministrationWorkspace from "./features/admin/UserAdministrationWorkspace";
 
 import {
   getCurrentUser,
@@ -29,7 +29,6 @@ const roleNames: Record<Role, string> = {
 
 const plannedSections: Record<Role, string[]> = {
   ADMINISTRATOR: [
-    "User Administration",
     "Audit History",
   ],
   FRAUD_ANALYST: [],
@@ -328,6 +327,11 @@ function App() {
         {(user.role === "FRAUD_ANALYST" ||
           user.role === "SUPERVISOR") && (
           <InvestigationWorkspace role={user.role} />
+        )}
+
+        {/* TASK-052 — Administrator User Management */}
+        {user.role === "ADMINISTRATOR" && (
+          <UserAdministrationWorkspace />
         )}
 
         {/* TASK-049 — Monitoring Dashboard */}

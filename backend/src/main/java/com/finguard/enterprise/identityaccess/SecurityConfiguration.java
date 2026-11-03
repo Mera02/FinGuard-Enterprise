@@ -213,6 +213,12 @@ public class SecurityConfiguration {
 
             
                 .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/investigations/*/decision-history"
+                ).hasRole("SUPERVISOR")
+
+            
+                .requestMatchers(
                     HttpMethod.PATCH,
                     "/api/v1/investigations/*/status"
                 ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")

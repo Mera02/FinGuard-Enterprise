@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import AdminDatasetWorkspace from "./features/datasets/AdminDatasetWorkspace";
 import FraudEvaluationReview from "./features/evaluations/FraudEvaluationReview";
 import FraudAlertWorkspace from "./features/alerts/FraudAlertWorkspace";
+import InvestigationWorkspace from "./features/investigations/InvestigationWorkspace";
 
 
 import {
@@ -31,12 +32,9 @@ const plannedSections: Record<Role, string[]> = {
     "Audit History",
   ],
   FRAUD_ANALYST: [
-    "Investigations",
     "Monitoring Dashboard",
   ],
   SUPERVISOR: [
-    "Investigations",
-    "Decision History",
     "Monitoring Dashboard",
   ],
 };
@@ -328,6 +326,12 @@ function App() {
           <AdminDatasetWorkspace />
         )}
 
+
+        {/* TASK-046 — Investigation Management */}
+        {(user.role === "FRAUD_ANALYST" ||
+          user.role === "SUPERVISOR") && (
+          <InvestigationWorkspace role={user.role} />
+        )}
 
         {/* TASK-040 — Fraud Alert Management */}
         {(user.role === "FRAUD_ANALYST" ||

@@ -160,6 +160,36 @@ class InvestigationReadIntegrationTest {
             .investigationId();
     }
 
+
+    
+    @Test
+    void uuidPrincipalCanReadInvestigations() {
+
+        Authentication analyst = actor("FRAUD_ANALYST");
+
+        UUID userId = jdbcClient.sql("""
+            SELECT id
+            FROM finguard.user_account
+            WHERE login_identifier = :login
+            """)
+            .param("login", analyst.getName())
+            .query(UUID.class)
+            .single();
+
+        Authentication uuidPrincipal =
+            new UsernamePasswordAuthenticationToken(
+                userId.toString(),
+                "unused",
+                analyst.getAuthorities()
+            );
+
+        assertDoesNotThrow(() ->
+            readService.findRecent(uuidPrincipal)
+        );
+    }
+
+
+
     @Test
     void analystCanListStoredInvestigations() {
 

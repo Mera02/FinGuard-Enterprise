@@ -75,6 +75,7 @@ public class InvestigationCreationService {
             SELECT id, role_code
             FROM finguard.user_account
             WHERE login_identifier = :login
+            OR id::text = :login
             """)
             .param("login", authentication.getName())
             .query((rs, rowNum) ->

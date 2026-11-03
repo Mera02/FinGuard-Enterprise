@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import { csrfHeaders } from "../../shared/security/csrf";
+
 
 type Role = "FRAUD_ANALYST" | "SUPERVISOR";
 type AlertStatus = "NEW" | "IN_REVIEW" | "CLOSED";
@@ -93,43 +95,6 @@ async function responseError(response: Response) {
   return body.message || `Request failed (${response.status}).`;
 }
 
-/*
- * Uses the standard Spring Security SPA CSRF cookie.
- * If the project's existing authentication module uses
- * another CSRF mechanism, reuse that helper here.
- */
-function csrfHeaders(): Record<string, string> {
-  const cookie = document.cookie
-    .split("; ")
-    .find((part) => part.startsWith("XSRF-TOKEN="));
-
-  const cookieToken = cookie
-    ? decodeURIComponent(
-        cookie.substring("XSRF-TOKEN=".length)
-      )
-    : null;
-
-  const metaToken =
-    document.querySelector<HTMLMetaElement>(
-      'meta[name="_csrf"]'
-    )?.content;
-
-  const token = cookieToken || metaToken;
-
-  if (!token) {
-    throw new Error(
-      "CSRF token is unavailable. Check the existing authentication CSRF integration."
-    );
-  }
-
-  const headerName =
-    document.querySelector<HTMLMetaElement>(
-      'meta[name="_csrf_header"]'
-    )?.content ||
-    "X-XSRF-TOKEN";
-
-  return { [headerName]: token };
-}
 
 export default function FraudAlertWorkspace({
   role,

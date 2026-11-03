@@ -80,10 +80,25 @@ public class InvestigationReadService {
             );
         }
 
+        System.out.println(
+            "TASK046 LOGIN = [" + authentication.getName() + "]"
+        );
+
+        System.out.println(
+            "TASK046 DATABASE = " +
+            jdbcClient.sql("""
+                SELECT current_database() || ':' || inet_server_port()
+                """)
+                .query(String.class)
+                .single()
+        );
+
+
         String storedRole = jdbcClient.sql("""
             SELECT role_code
             FROM finguard.user_account
             WHERE login_identifier = :login
+            OR id::text = :login
             """)
             .param("login", authentication.getName())
             .query(String.class)

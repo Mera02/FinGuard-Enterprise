@@ -190,6 +190,14 @@ public class SecurityConfiguration {
                     "/api/v1/investigations"
                 ).hasRole("FRAUD_ANALYST")
 
+
+                
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/investigations",
+                    "/api/v1/investigations/*"
+                ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
+
                 
                 .requestMatchers(
                     HttpMethod.GET,

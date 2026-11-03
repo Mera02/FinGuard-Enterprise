@@ -223,6 +223,19 @@ public class SecurityConfiguration {
                     "/api/v1/monitoring/recent-suspicious"
                 ).hasRole("FRAUD_ANALYST")
 
+                
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/admin/users"
+                ).hasRole("ADMINISTRATOR")
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/admin/users"
+                ).hasRole("ADMINISTRATOR")
+
+
+
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/monitoring/summary",

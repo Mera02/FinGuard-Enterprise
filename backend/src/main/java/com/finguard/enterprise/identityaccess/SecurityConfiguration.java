@@ -176,6 +176,12 @@ public class SecurityConfiguration {
                     "/api/v1/evaluations/*"
                 ).hasRole("FRAUD_ANALYST")
 
+                
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/alerts",
+                    "/api/v1/alerts/*"
+                ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
 
 
                 // Audit history

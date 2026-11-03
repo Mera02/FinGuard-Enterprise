@@ -160,22 +160,27 @@ class InvestigationNoteIntegrationTest {
             .update();
     }
 
+    
     @Test
     void analystCanStoreAndRetrieveNote() {
+
         Actor analyst = actor("FRAUD_ANALYST");
         UUID id = investigation(analyst.authentication());
 
+        // 1. Create investigation note
         var created = noteService.addNote(
             id,
             "Suspicious transaction pattern detected.",
             analyst.authentication()
         );
 
+        // 2. Verify the created note
         assertNotNull(created.noteId());
         assertEquals(id, created.investigationId());
         assertEquals(analyst.id(), created.authorUserId());
         assertNotNull(created.createdAt());
 
+        // 3. Retrieve the stored note
         var notes = noteService.findNotes(
             id,
             analyst.authentication()
@@ -183,7 +188,25 @@ class InvestigationNoteIntegrationTest {
 
         assertEquals(1, notes.size());
         assertEquals(created, notes.get(0));
+
+        // 4. Verify the audit event was recorded
+        long auditCount = jdbcClient.sql("""
+            SELECT COUNT(*)
+            FROM finguard.audit_event
+            WHERE event_type = 'INVESTIGATION_NOTE_ADDED'
+            AND resource_type = 'INVESTIGATION'
+            AND resource_identifier = :id
+            AND actor_user_id = :actorId
+            AND outcome_code = 'SUCCESS'
+            """)
+            .param("id", id.toString())
+            .param("actorId", analyst.id())
+            .query(Long.class)
+            .single();
+
+        assertEquals(1L, auditCount);
     }
+
 
     @Test
     void inProgressInvestigationAcceptsNote() {

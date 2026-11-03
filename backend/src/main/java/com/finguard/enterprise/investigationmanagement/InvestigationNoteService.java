@@ -15,15 +15,25 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import com.finguard.enterprise.auditlogging.AuditLoggingService;
+
 
 @Service
 public class InvestigationNoteService {
 
     private final JdbcClient jdbcClient;
 
-    public InvestigationNoteService(JdbcClient jdbcClient) {
+    
+    private final AuditLoggingService auditLoggingService;
+
+    public InvestigationNoteService(
+            JdbcClient jdbcClient,
+            AuditLoggingService auditLoggingService) {
+
         this.jdbcClient = jdbcClient;
+        this.auditLoggingService = auditLoggingService;
     }
+
 
     public record NoteView(
         UUID noteId,
@@ -164,7 +174,8 @@ public class InvestigationNoteService {
             );
         }
 
-        return jdbcClient.sql("""
+        
+        NoteView created = jdbcClient.sql("""
             INSERT INTO finguard.investigation_note (
                 investigation_id,
                 author_user_id,
@@ -187,6 +198,14 @@ public class InvestigationNoteService {
             .param("content", content)
             .query((rs, rowNum) -> mapNote(rs))
             .single();
+
+        auditLoggingService.recordInvestigationNoteAdded(
+            actor.id(),
+            investigationId
+        );
+
+        return created;
+
     }
 
     @Transactional(readOnly = true)

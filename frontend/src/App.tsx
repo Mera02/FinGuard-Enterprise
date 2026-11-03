@@ -6,7 +6,7 @@ import FraudEvaluationReview from "./features/evaluations/FraudEvaluationReview"
 import FraudAlertWorkspace from "./features/alerts/FraudAlertWorkspace";
 import InvestigationWorkspace from "./features/investigations/InvestigationWorkspace";
 import MonitoringDashboard from "./features/monitoring/MonitoringDashboard";
-import UserAdministrationWorkspace from "./features/admin/UserAdministrationWorkspace";
+import UserAdministrationWorkspace from "./features/admin/AdministratorWorkspace";
 
 import {
   getCurrentUser,
@@ -27,13 +27,13 @@ const roleNames: Record<Role, string> = {
   SUPERVISOR: "Supervisor",
 };
 
+
 const plannedSections: Record<Role, string[]> = {
-  ADMINISTRATOR: [
-    "Audit History",
-  ],
+  ADMINISTRATOR: [],
   FRAUD_ANALYST: [],
   SUPERVISOR: [],
 };
+
 
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);

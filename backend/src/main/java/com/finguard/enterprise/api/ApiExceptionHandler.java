@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,10 +19,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
-import com.finguard.enterprise.transactionmanagement.TransactionManagementService.TransactionValidationException;
-import com.finguard.enterprise.syntheticdataset.SyntheticDatasetPopulationService.DatasetAlreadyExistsException;
-import com.finguard.enterprise.transactionmanagement.TransactionSearchService.InvalidSearchException;
 
+import com.finguard.enterprise.syntheticdataset
+    .SyntheticDatasetPopulationService.DatasetAlreadyExistsException;
+
+import com.finguard.enterprise.transactionmanagement
+    .TransactionManagementService.TransactionValidationException;
+
+import com.finguard.enterprise.transactionmanagement
+    .TransactionSearchService.InvalidSearchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -48,11 +54,27 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(status)
             .header("X-Request-Id", requestId)
             .body(new ApiError(
-                code, message, fields, requestId, Instant.now()
+                code,
+                message,
+                fields,
+                requestId,
+                Instant.now()
             ));
     }
 
-    
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> accessDenied(
+            AccessDeniedException ex) {
+
+        // Never expose internal permission details.
+        return respond(
+            HttpStatus.FORBIDDEN,
+            "FORBIDDEN",
+            "Access denied",
+            Map.of()
+        );
+    }
+
     @ExceptionHandler(DatasetAlreadyExistsException.class)
     public ResponseEntity<ApiError> datasetConflict(
             DatasetAlreadyExistsException ex) {
@@ -64,9 +86,6 @@ public class ApiExceptionHandler {
             Map.of()
         );
     }
-
-
-
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validation(
@@ -83,16 +102,24 @@ public class ApiExceptionHandler {
             )
         );
 
-        return respond(HttpStatus.BAD_REQUEST,
-            "VALIDATION_ERROR", "Invalid input", fields);
+        return respond(
+            HttpStatus.BAD_REQUEST,
+            "VALIDATION_ERROR",
+            "Invalid input",
+            fields
+        );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> invalidJson(
             HttpMessageNotReadableException ex) {
 
-        return respond(HttpStatus.BAD_REQUEST,
-            "INVALID_REQUEST", "Invalid request body", Map.of());
+        return respond(
+            HttpStatus.BAD_REQUEST,
+            "INVALID_REQUEST",
+            "Invalid request body",
+            Map.of()
+        );
     }
 
     @ExceptionHandler({
@@ -101,20 +128,26 @@ public class ApiExceptionHandler {
     })
     public ResponseEntity<ApiError> notFound(Exception ex) {
 
-        return respond(HttpStatus.NOT_FOUND,
-            "NOT_FOUND", "Resource not found", Map.of());
+        return respond(
+            HttpStatus.NOT_FOUND,
+            "NOT_FOUND",
+            "Resource not found",
+            Map.of()
+        );
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiError> wrongMethod(
             HttpRequestMethodNotSupportedException ex) {
 
-        return respond(HttpStatus.METHOD_NOT_ALLOWED,
+        return respond(
+            HttpStatus.METHOD_NOT_ALLOWED,
             "METHOD_NOT_ALLOWED",
-            "HTTP method not supported", Map.of());
+            "HTTP method not supported",
+            Map.of()
+        );
     }
 
-    
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiError> expectedError(
             ResponseStatusException ex) {
@@ -143,7 +176,6 @@ public class ApiExceptionHandler {
         );
     }
 
-    
     @ExceptionHandler(TransactionValidationException.class)
     public ResponseEntity<ApiError> transactionValidation(
             TransactionValidationException ex) {
@@ -156,8 +188,6 @@ public class ApiExceptionHandler {
         );
     }
 
-
-    
     @ExceptionHandler(InvalidSearchException.class)
     public ResponseEntity<ApiError> invalidTransactionSearch(
             InvalidSearchException ex) {
@@ -170,15 +200,19 @@ public class ApiExceptionHandler {
         );
     }
 
-
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpected(Exception ex) {
 
         String requestId = UUID.randomUUID().toString();
-        log.error("Unexpected API error. Request ID: {}", requestId, ex);
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        log.error(
+            "Unexpected API error. Request ID: {}",
+            requestId,
+            ex
+        );
+
+        return ResponseEntity
+            .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .header("X-Request-Id", requestId)
             .body(new ApiError(
                 "INTERNAL_ERROR",

@@ -71,28 +71,16 @@ public class InvestigationReadService {
         return value == null ? null : value.toInstant();
     }
 
+    
     private void requireReader(Authentication authentication) {
 
         if (authentication == null ||
                 !authentication.isAuthenticated()) {
+
             throw new AccessDeniedException(
                 "Authentication required"
             );
         }
-
-        System.out.println(
-            "TASK046 LOGIN = [" + authentication.getName() + "]"
-        );
-
-        System.out.println(
-            "TASK046 DATABASE = " +
-            jdbcClient.sql("""
-                SELECT current_database() || ':' || inet_server_port()
-                """)
-                .query(String.class)
-                .single()
-        );
-
 
         String storedRole = jdbcClient.sql("""
             SELECT role_code
@@ -127,6 +115,7 @@ public class InvestigationReadService {
             );
         }
     }
+
 
     @Transactional(readOnly = true)
     public List<InvestigationSummary> findRecent(

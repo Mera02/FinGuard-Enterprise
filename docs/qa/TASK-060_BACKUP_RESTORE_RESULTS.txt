@@ -1,0 +1,8 @@
+TASK-060 BACKUP RESTORE VERIFICATION
+Date: 2026-11-03 17:49:03
+Backup: finguard_task060_20261103_174626.backup
+Restore: PASS
+Tables: 9
+Transactions: 23
+Evaluations: 11
+Rule results: 33

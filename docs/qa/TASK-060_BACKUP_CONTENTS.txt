@@ -1,0 +1,76 @@
+﻿;
+; Archive created at 2026-11-03 17:46:27
+;     dbname: finguard_dev
+;     TOC Entries: 66
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 17.11
+;     Dumped by pg_dump version: 17.11
+;
+;
+; Selected TOC Entries:
+;
+6; 2615 16389 SCHEMA - finguard postgres
+5006; 0 0 ACL - SCHEMA finguard postgres
+226; 1259 16519 TABLE finguard audit_event postgres
+5007; 0 0 ACL finguard TABLE audit_event postgres
+222; 1259 16445 TABLE finguard fraud_alert postgres
+5008; 0 0 ACL finguard TABLE fraud_alert postgres
+220; 1259 16412 TABLE finguard fraud_evaluation postgres
+5009; 0 0 ACL finguard TABLE fraud_evaluation postgres
+223; 1259 16463 TABLE finguard investigation postgres
+5010; 0 0 ACL finguard TABLE investigation postgres
+225; 1259 16500 TABLE finguard investigation_decision_entry postgres
+5011; 0 0 ACL finguard TABLE investigation_decision_entry postgres
+224; 1259 16480 TABLE finguard investigation_note postgres
+5012; 0 0 ACL finguard TABLE investigation_note postgres
+221; 1259 16428 TABLE finguard rule_evaluation postgres
+5013; 0 0 ACL finguard TABLE rule_evaluation postgres
+219; 1259 16403 TABLE finguard synthetic_transaction postgres
+5014; 0 0 ACL finguard TABLE synthetic_transaction postgres
+218; 1259 16390 TABLE finguard user_account postgres
+5015; 0 0 ACL finguard TABLE user_account postgres
+4998; 0 16519 TABLE DATA finguard audit_event postgres
+4994; 0 16445 TABLE DATA finguard fraud_alert postgres
+4992; 0 16412 TABLE DATA finguard fraud_evaluation postgres
+4995; 0 16463 TABLE DATA finguard investigation postgres
+4997; 0 16500 TABLE DATA finguard investigation_decision_entry postgres
+4996; 0 16480 TABLE DATA finguard investigation_note postgres
+4993; 0 16428 TABLE DATA finguard rule_evaluation postgres
+4991; 0 16403 TABLE DATA finguard synthetic_transaction postgres
+4990; 0 16390 TABLE DATA finguard user_account postgres
+4833; 2606 16527 CONSTRAINT finguard audit_event audit_event_pkey postgres
+4815; 2606 16455 CONSTRAINT finguard fraud_alert fraud_alert_pkey postgres
+4807; 2606 16420 CONSTRAINT finguard fraud_evaluation fraud_evaluation_pkey postgres
+4831; 2606 16508 CONSTRAINT finguard investigation_decision_entry investigation_decision_entry_pkey postgres
+4827; 2606 16489 CONSTRAINT finguard investigation_note investigation_note_pkey postgres
+4821; 2606 16472 CONSTRAINT finguard investigation investigation_pkey postgres
+4811; 2606 16437 CONSTRAINT finguard rule_evaluation rule_evaluation_pkey postgres
+4805; 2606 16411 CONSTRAINT finguard synthetic_transaction synthetic_transaction_pkey postgres
+4818; 2606 16457 CONSTRAINT finguard fraud_alert uq_fraud_alert_evaluation postgres
+4809; 2606 16422 CONSTRAINT finguard fraud_evaluation uq_fraud_evaluation_transaction postgres
+4823; 2606 16474 CONSTRAINT finguard investigation uq_investigation_originating_alert postgres
+4813; 2606 16439 CONSTRAINT finguard rule_evaluation uq_rule_evaluation_evaluation_rule postgres
+4800; 2606 16402 CONSTRAINT finguard user_account uq_user_account_login_identifier postgres
+4802; 2606 16400 CONSTRAINT finguard user_account user_account_pkey postgres
+4834; 1259 16537 INDEX finguard idx_audit_event_actor_user_id postgres
+4835; 1259 16541 INDEX finguard idx_audit_event_occurred_at postgres
+4816; 1259 16539 INDEX finguard idx_fraud_alert_created_at postgres
+4819; 1259 16540 INDEX finguard idx_investigation_created_at postgres
+4828; 1259 16536 INDEX finguard idx_investigation_decision_actor_user_id postgres
+4829; 1259 16535 INDEX finguard idx_investigation_decision_investigation_time postgres
+4824; 1259 16534 INDEX finguard idx_investigation_note_author_user_id postgres
+4825; 1259 16533 INDEX finguard idx_investigation_note_investigation_id postgres
+4803; 1259 16538 INDEX finguard idx_synthetic_transaction_timestamp postgres
+4844; 2606 16528 FK CONSTRAINT finguard audit_event fk_audit_event_actor postgres
+4838; 2606 16458 FK CONSTRAINT finguard fraud_alert fk_fraud_alert_evaluation postgres
+4836; 2606 16423 FK CONSTRAINT finguard fraud_evaluation fk_fraud_evaluation_transaction postgres
+4842; 2606 16514 FK CONSTRAINT finguard investigation_decision_entry fk_investigation_decision_actor postgres
+4843; 2606 16509 FK CONSTRAINT finguard investigation_decision_entry fk_investigation_decision_investigation postgres
+4840; 2606 16495 FK CONSTRAINT finguard investigation_note fk_investigation_note_author postgres
+4841; 2606 16490 FK CONSTRAINT finguard investigation_note fk_investigation_note_investigation postgres
+4839; 2606 16475 FK CONSTRAINT finguard investigation fk_investigation_originating_alert postgres
+4837; 2606 16440 FK CONSTRAINT finguard rule_evaluation fk_rule_evaluation_evaluation postgres

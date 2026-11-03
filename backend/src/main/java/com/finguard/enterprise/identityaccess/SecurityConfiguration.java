@@ -186,6 +186,12 @@ public class SecurityConfiguration {
 
                 
                 .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/investigations"
+                ).hasRole("FRAUD_ANALYST")
+
+                
+                .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/alerts/search"
                 ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")

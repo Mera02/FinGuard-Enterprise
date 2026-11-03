@@ -200,15 +200,22 @@ public class SecurityConfiguration {
 
                 
                 
-            .requestMatchers(
-                HttpMethod.GET,
-                "/api/v1/investigations/*/notes"
-            ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/investigations/*/notes"
+                ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
 
-            .requestMatchers(
-                HttpMethod.POST,
-                "/api/v1/investigations/*/notes"
-            ).hasRole("FRAUD_ANALYST")
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/investigations/*/notes"
+                ).hasRole("FRAUD_ANALYST")
+
+
+            
+                .requestMatchers(
+                    HttpMethod.PATCH,
+                    "/api/v1/investigations/*/status"
+                ).hasAnyRole("FRAUD_ANALYST", "SUPERVISOR")
 
 
 

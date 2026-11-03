@@ -59,24 +59,26 @@ The platform combines backend business logic, secure authentication, database in
 
 FinGuard Enterprise follows a **modular monolith architecture**, with logically separated backend modules and a unified relational database.
 
+
 ```mermaid
 flowchart TD
-    U[User / Web Browser]
-    F[React + TypeScript Frontend]
-    S[Spring Security / Authentication]
-    API[Spring Boot REST API]
-    B[Business Service Modules]
-    DB[(PostgreSQL 17)]
-    A[Audit Logging]
+    Browser["Web Browser"]
+    Frontend["React and TypeScript Frontend"]
+    Security["Spring Security"]
+    API["Spring Boot REST API"]
+    Services["Business Service Modules"]
+    Database[("PostgreSQL 17")]
+    Audit["Audit Logging"]
 
-    U --> F
-    F --> S
-    S --> API
-    API --> B
-    B --> DB
-    B --> A
-    A --> DB
+    Browser --> Frontend
+    Frontend --> Security
+    Security --> API
+    API --> Services
+    Services --> Database
+    Services --> Audit
+    Audit --> Database
 ```
+
 
 ### Architectural Principles
 

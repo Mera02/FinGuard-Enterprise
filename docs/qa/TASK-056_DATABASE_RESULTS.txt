@@ -1,0 +1,62 @@
+BEGIN
+              table_name               |               constraint_name               | constraint_type 
+---------------------------------------+---------------------------------------------+-----------------
+ finguard.user_account                 | ck_user_account_login_not_blank             | CHECK
+ finguard.user_account                 | ck_user_account_role_code                   | CHECK
+ finguard.user_account                 | ck_user_account_verifier_not_blank          | CHECK
+ finguard.user_account                 | user_account_pkey                           | PRIMARY KEY
+ finguard.user_account                 | uq_user_account_login_identifier            | UNIQUE
+ finguard.synthetic_transaction        | ck_synthetic_transaction_currency_not_blank | CHECK
+ finguard.synthetic_transaction        | synthetic_transaction_pkey                  | PRIMARY KEY
+ finguard.fraud_evaluation             | ck_fraud_evaluation_category_not_blank      | CHECK
+ finguard.fraud_evaluation             | fk_fraud_evaluation_transaction             | FOREIGN KEY
+ finguard.fraud_evaluation             | fraud_evaluation_pkey                       | PRIMARY KEY
+ finguard.fraud_evaluation             | uq_fraud_evaluation_transaction             | UNIQUE
+ finguard.rule_evaluation              | ck_rule_evaluation_identifier_not_blank     | CHECK
+ finguard.rule_evaluation              | ck_rule_evaluation_triggered_explanation    | CHECK
+ finguard.rule_evaluation              | fk_rule_evaluation_evaluation               | FOREIGN KEY
+ finguard.rule_evaluation              | rule_evaluation_pkey                        | PRIMARY KEY
+ finguard.rule_evaluation              | uq_rule_evaluation_evaluation_rule          | UNIQUE
+ finguard.fraud_alert                  | ck_fraud_alert_severity_not_blank           | CHECK
+ finguard.fraud_alert                  | ck_fraud_alert_status_not_blank             | CHECK
+ finguard.fraud_alert                  | fk_fraud_alert_evaluation                   | FOREIGN KEY
+ finguard.fraud_alert                  | fraud_alert_pkey                            | PRIMARY KEY
+ finguard.fraud_alert                  | uq_fraud_alert_evaluation                   | UNIQUE
+ finguard.investigation                | ck_investigation_status_not_blank           | CHECK
+ finguard.investigation                | fk_investigation_originating_alert          | FOREIGN KEY
+ finguard.investigation                | investigation_pkey                          | PRIMARY KEY
+ finguard.investigation                | uq_investigation_originating_alert          | UNIQUE
+ finguard.investigation_note           | ck_investigation_note_content_not_blank     | CHECK
+ finguard.investigation_note           | fk_investigation_note_author                | FOREIGN KEY
+ finguard.investigation_note           | fk_investigation_note_investigation         | FOREIGN KEY
+ finguard.investigation_note           | investigation_note_pkey                     | PRIMARY KEY
+ finguard.investigation_decision_entry | ck_investigation_decision_type_not_blank    | CHECK
+ finguard.investigation_decision_entry | fk_investigation_decision_actor             | FOREIGN KEY
+ finguard.investigation_decision_entry | fk_investigation_decision_investigation     | FOREIGN KEY
+ finguard.investigation_decision_entry | investigation_decision_entry_pkey           | PRIMARY KEY
+ finguard.audit_event                  | ck_audit_event_type_not_blank               | CHECK
+ finguard.audit_event                  | fk_audit_event_actor                        | FOREIGN KEY
+ finguard.audit_event                  | audit_event_pkey                            | PRIMARY KEY
+(36 rows)
+
+               check_name               | violations | result 
+----------------------------------------+------------+--------
+ Alerts below qualifying threshold      |          0 | PASS
+ Alerts without parent evaluation       |          0 | PASS
+ Duplicate alerts per evaluation        |          0 | PASS
+ Duplicate completed evaluations        |          0 | PASS
+ Duplicate investigations per alert     |          0 | PASS
+ Duplicate rule results                 |          0 | PASS
+ Evaluations without parent transaction |          0 | PASS
+ Incorrect risk classifications         |          0 | PASS
+ Investigations without parent alert    |          0 | PASS
+ Qualifying evaluations without alert   |          0 | PASS
+ Risk scores outside 0-100              |          0 | PASS
+(11 rows)
+
+ transactions | evaluations | rule_results | alerts | investigations | audit_events 
+--------------+-------------+--------------+--------+----------------+--------------
+           23 |          11 |           33 |      0 |              0 |          102
+(1 row)
+
+COMMIT

@@ -57,14 +57,25 @@ public class MonitoringInsightsService {
         return repository.loadSeverityDistribution();
     }
 
+    
     @Transactional(readOnly = true)
     public List<DailyTrend> dailyTrends() {
+
         LocalDate today = LocalDate.now(clock);
+
+        LocalDate firstDay = today.minusDays(6);
+
+        Instant endExclusive = today
+            .plusDays(1)
+            .atStartOfDay()
+            .toInstant(ZoneOffset.UTC);
+
         return repository.loadDailyTrends(
-            today.minusDays(6),
-            clock.instant()
+            firstDay,
+            endExclusive
         );
     }
+
 
     @Transactional(readOnly = true)
     public List<RecentSuspiciousTransaction>
